@@ -16,13 +16,13 @@ fun StudyPlannerApp() {
     NavHost(navController = navController, startDestination = PlannerHome) {
         composable<PlannerHome> {
             PlannerHomeRoute(
-                onTaskClick = { title -> navController.navigate(TaskDetail(title)) }
+                onTaskClick = { id -> navController.navigate(TaskDetail(id)) }
             )
         }
         composable<TaskDetail> { backStackEntry ->
             val detail: TaskDetail = backStackEntry.toRoute()
             TaskDetailRoute(
-                title = detail.title,
+                taskId = detail.id,
                 onBackClick = { navController.popBackStack() }
             )
         }

@@ -4,32 +4,33 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import sa.edu.iau.cshj.studyplanner.model.StudyTask
+import sa.edu.iau.cshj.studyplanner.model.sampleTasks
 import sa.edu.iau.cshj.studyplanner.ui.theme.StudyPlannerTheme
 
 data class PlannerUiState(
     val greeting: String = "",
-    val totalTasks: Int = 0,
-    val doneTasks: Int = 0,
-    val tasks: List<String> = emptyList()
+    val tasks: List<StudyTask> = emptyList()
 )
 
 @Composable
 fun PlannerHomeScreen(
     uiState: PlannerUiState,
-    onMarkDoneClick: () -> Unit,
-    onTaskClick: (String) -> Unit,
+    onTaskClick: (Int) -> Unit,
+    onDoneChange: (Int, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -37,64 +38,56 @@ fun PlannerHomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(uiState.greeting, style = MaterialTheme.typography.headlineMedium)
-        Text("${uiState.doneTasks} of ${uiState.totalTasks} done")
-        Button(
-            onClick = onMarkDoneClick,
-            enabled = uiState.doneTasks < uiState.totalTasks
-        ) {
-            Text("Mark one task done")
-        }
-        uiState.tasks.forEach { title ->
-            OutlinedButton(onClick = { onTaskClick(title) }) { Text(title) }
+        // Progress is counted from the list, so it can never disagree with the check boxes.
+        Text("${uiState.tasks.count { it.isDone }} of ${uiState.tasks.size} done")
+        LazyColumn {
+            items(uiState.tasks, key = { it.id }) { task ->
+                TaskItem(
+                    task = task,
+                    onTaskClick = onTaskClick,
+                    onDoneChange = onDoneChange
+                )
+            }
         }
     }
 }
 
-private val studyTasks = listOf(
-    "Lab 5 report",
-    "Review Compose state",
-    "Prepare for the quiz",
-    "Read Lecture 5"
+// A List<StudyTask> cannot go into a Bundle directly, so each task is saved as four simple values.
+private val TaskListSaver = listSaver<List<StudyTask>, Any>(
+    save = { tasks ->
+        tasks.flatMap { listOf(it.id, it.title, it.course, it.isDone) }
+    },
+    restore = { saved ->
+        saved.chunked(4).map { (id, title, course, isDone) ->
+            StudyTask(id as Int, title as String, course as String, isDone as Boolean)
+        }
+    }
 )
 
-// Part 3: only the value that changes is saved. rememberSaveable keeps it when the phone rotates;
-// the UI state object is built from it and passed down.
 @Composable
-fun PlannerHomeRoute(onTaskClick: (String) -> Unit) {
-    var doneTasks by rememberSaveable { mutableStateOf(1) }
+fun PlannerHomeRoute(onTaskClick: (Int) -> Unit) {
+    var tasks by rememberSaveable(stateSaver = TaskListSaver) { mutableStateOf(sampleTasks) }
 
     PlannerHomeScreen(
-        uiState = PlannerUiState(
-            greeting = "Hello, Heba!",
-            totalTasks = studyTasks.size,
-            doneTasks = doneTasks,
-            tasks = studyTasks
-        ),
-        onMarkDoneClick = { doneTasks = doneTasks + 1 },
-        onTaskClick = onTaskClick
+        uiState = PlannerUiState(greeting = "Hello, Heba!", tasks = tasks),
+        onTaskClick = onTaskClick,
+        onDoneChange = { id, isDone ->
+            // A new list with one new task object; the old list is never edited.
+            tasks = tasks.map { task ->
+                if (task.id == id) task.copy(isDone = isDone) else task
+            }
+        }
     )
 }
 
-@Preview(showBackground = true, name = "Nothing done yet")
+@Preview(showBackground = true, name = "Home with five tasks")
 @Composable
-private fun PlannerHomeNothingDonePreview() {
+private fun PlannerHomeScreenPreview() {
     StudyPlannerTheme {
         PlannerHomeScreen(
-            PlannerUiState("Hello, Heba!", 2, 0, listOf("Lab 5 report", "Read Lecture 5")),
-            onMarkDoneClick = {},
-            onTaskClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Everything done")
-@Composable
-private fun PlannerHomeEverythingDonePreview() {
-    StudyPlannerTheme {
-        PlannerHomeScreen(
-            PlannerUiState("Hello, Heba!", 2, 2, listOf("Lab 5 report", "Read Lecture 5")),
-            onMarkDoneClick = {},
-            onTaskClick = {}
+            uiState = PlannerUiState("Hello, Heba!", sampleTasks.take(5)),
+            onTaskClick = {},
+            onDoneChange = { _, _ -> }
         )
     }
 }
