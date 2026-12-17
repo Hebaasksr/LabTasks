@@ -35,7 +35,7 @@ data class Student(
 
 val sampleStudent = Student(
     name = "Ahmed Al-Qahtani",
-    program = "Computer Science - Level 4",
+    program = "Computer Science · Level 4",
     gpa = "4.62",
     email = "2200001234@iau.edu.sa",
     city = "Jubail, Eastern Province"
