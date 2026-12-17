@@ -1,0 +1,42 @@
+package sa.edu.iau.cshj.lab07.ui
+
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
+
+// Task 3: the WebView stays, the Fragment is gone.
+@Composable
+fun CampusWebPage(url: String, modifier: Modifier = Modifier) {
+    AndroidView(
+        factory = { context ->
+            WebView(context).apply {
+                webViewClient = WebViewClient()   // keep tapped links inside this WebView
+                loadUrl(url)                      // load once, not on every update
+            }
+        },
+        modifier = modifier.fillMaxSize()
+    )
+}
+
+@Composable
+fun CampusNewsScreen(url: String, onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Button(onClick = onBackClick) { Text("Back") }
+        CampusWebPage(url = url)
+    }
+}
+
+@Composable
+fun CampusNewsRoute(onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+    CampusNewsScreen(
+        url = "https://www.iau.edu.sa",
+        onBackClick = onBackClick,
+        modifier = modifier
+    )
+}
