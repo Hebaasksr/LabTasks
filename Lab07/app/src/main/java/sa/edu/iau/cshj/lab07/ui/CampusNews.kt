@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 
-// Task 3: the WebView stays, the Fragment is gone.
+// Task 3: the old WebView, wrapped once and shown as a normal screen.
 @Composable
 fun CampusWebPage(url: String, modifier: Modifier = Modifier) {
     AndroidView(
