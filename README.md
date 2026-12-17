@@ -18,5 +18,7 @@ College of Science and Humanities in Jubail, Imam Abdulrahman Bin Faisal Univers
 | `Lab07/` | Course feedback: RatingBar and WebView inside Compose |
 | `StudyPlanner/` | Semester App, built up part by part from Lab 4 |
 
+Written answers are in `docs/ANSWERS.md` inside each lab folder, next to the screenshots.
+
 Each folder with a `settings.gradle.kts` is its own project: open that folder in Android Studio
 and run the `app` configuration. `Lab02/part-a` contains plain Kotlin files with a `main()` each.
