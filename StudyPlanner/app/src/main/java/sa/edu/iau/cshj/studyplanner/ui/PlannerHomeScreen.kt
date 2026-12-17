@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,13 +21,15 @@ import sa.edu.iau.cshj.studyplanner.ui.theme.StudyPlannerTheme
 data class PlannerUiState(
     val greeting: String = "",
     val totalTasks: Int = 0,
-    val doneTasks: Int = 0
+    val doneTasks: Int = 0,
+    val tasks: List<String> = emptyList()
 )
 
 @Composable
 fun PlannerHomeScreen(
     uiState: PlannerUiState,
     onMarkDoneClick: () -> Unit,
+    onTaskClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -41,17 +44,33 @@ fun PlannerHomeScreen(
         ) {
             Text("Mark one task done")
         }
+        uiState.tasks.forEach { title ->
+            OutlinedButton(onClick = { onTaskClick(title) }) { Text(title) }
+        }
     }
 }
 
 @Composable
-fun PlannerHomeRoute() {
+fun PlannerHomeRoute(onTaskClick: (String) -> Unit) {
     var uiState by remember {
-        mutableStateOf(PlannerUiState(greeting = "Hello, Heba!", totalTasks = 7, doneTasks = 3))
+        mutableStateOf(
+            PlannerUiState(
+                greeting = "Hello, Heba!",
+                totalTasks = 4,
+                doneTasks = 1,
+                tasks = listOf(
+                    "Lab 5 report",
+                    "Review Compose state",
+                    "Prepare for the quiz",
+                    "Read Lecture 5"
+                )
+            )
+        )
     }
     PlannerHomeScreen(
         uiState = uiState,
-        onMarkDoneClick = { uiState = uiState.copy(doneTasks = uiState.doneTasks + 1) }
+        onMarkDoneClick = { uiState = uiState.copy(doneTasks = uiState.doneTasks + 1) },
+        onTaskClick = onTaskClick
     )
 }
 
@@ -59,7 +78,11 @@ fun PlannerHomeRoute() {
 @Composable
 private fun PlannerHomeNothingDonePreview() {
     StudyPlannerTheme {
-        PlannerHomeScreen(PlannerUiState("Hello, Heba!", 7, 0), onMarkDoneClick = {})
+        PlannerHomeScreen(
+            PlannerUiState("Hello, Heba!", 2, 0, listOf("Lab 5 report", "Read Lecture 5")),
+            onMarkDoneClick = {},
+            onTaskClick = {}
+        )
     }
 }
 
@@ -67,6 +90,10 @@ private fun PlannerHomeNothingDonePreview() {
 @Composable
 private fun PlannerHomeEverythingDonePreview() {
     StudyPlannerTheme {
-        PlannerHomeScreen(PlannerUiState("Hello, Heba!", 7, 7), onMarkDoneClick = {})
+        PlannerHomeScreen(
+            PlannerUiState("Hello, Heba!", 2, 2, listOf("Lab 5 report", "Read Lecture 5")),
+            onMarkDoneClick = {},
+            onTaskClick = {}
+        )
     }
 }
