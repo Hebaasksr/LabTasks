@@ -12,7 +12,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CSC402Lab3Theme {
-                ProfileScreen()
+                // Task 8 called ProfileScreen() here; Task 10 replaces it with the list.
+                StudentListScreen(students = sampleStudents)
             }
         }
     }
